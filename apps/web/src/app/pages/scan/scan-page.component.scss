@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--mat-sys-title-medium);
+}
+
+.empty {
+  align-self: center;
+  max-width: 480px;
+  margin-top: 10vh;
+  text-align: center;
+
+  h1 {
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// Material has no "large icon" size option.
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  margin-top: 16px;
+  font-size: 64px;
+  color: var(--mat-sys-primary);
+}

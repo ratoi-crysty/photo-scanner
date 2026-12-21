@@ -1,0 +1,56 @@
+// Custom CSS: Material has no image-cropping primitive, so the overlay and handles are drawn here.
+:host {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  // Largest box with the photo's aspect ratio that fits both the width and the max height,
+  // so the overlay lines up exactly with the photo.
+  width: min(100%, calc(var(--corner-editor-max-height, 70dvh) * var(--image-ratio)));
+  aspect-ratio: var(--image-ratio);
+  user-select: none;
+}
+
+.photo,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shade {
+  fill: rgb(0 0 0 / 45%);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--mat-sys-primary);
+  stroke-width: 2;
+}
+
+.handle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--mat-sys-primary);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 35%);
+  cursor: grab;
+  // Keep the page from scrolling while a corner is dragged on touch screens.
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--mat-sys-tertiary);
+    outline-offset: 2px;
+  }
+}
+
+.dragging .handle {
+  cursor: grabbing;
+}

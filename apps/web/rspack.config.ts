@@ -12,13 +12,29 @@ export default createConfig(
       browser: './src/main.ts',
       tsConfig: './tsconfig.app.json',
       inlineStyleLanguage: 'scss',
+      // Lets Sass resolve package imports such as `@use '@angular/material'`.
+      stylePreprocessorOptions: {
+        includePaths: ['../../node_modules'],
+      },
       assets: [
         {
           glob: '**/*',
           input: './public',
         },
+        // OpenCV.js (~9 MB) is served as a static file and loaded on demand by
+        // the document scanner, so it never lands in the JS bundle and works offline.
+        {
+          glob: 'opencv.js',
+          input: '../../node_modules/jscanify/src',
+          output: 'vendor/opencv',
+        },
       ],
-      styles: ['./src/styles.scss'],
+      styles: [
+        '../../node_modules/@fontsource/roboto/400.css',
+        '../../node_modules/@fontsource/roboto/500.css',
+        '../../node_modules/material-symbols/outlined.css',
+        './src/styles.scss',
+      ],
       devServer: {},
     },
   },
@@ -38,6 +54,8 @@ export default createConfig(
           },
         ],
         outputHashing: 'all',
+        // Generates ngsw.json + ngsw-worker.js from ngsw-config.json (offline support, installable PWA).
+        serviceWorker: true,
         devServer: {},
       },
     },

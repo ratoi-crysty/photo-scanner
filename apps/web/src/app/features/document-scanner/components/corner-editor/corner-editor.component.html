@@ -1,0 +1,28 @@
+<div
+  #stage
+  class="stage"
+  [style.--image-ratio]="aspectRatio()"
+  [class.dragging]="dragging() !== undefined"
+>
+  <canvas #canvas class="photo"></canvas>
+
+  <svg class="overlay" [attr.viewBox]="viewBox()" preserveAspectRatio="none" aria-hidden="true">
+    <path class="shade" fill-rule="evenodd" [attr.d]="shade()" />
+    <polygon class="outline" vector-effect="non-scaling-stroke" [attr.points]="outline()" />
+  </svg>
+
+  @for (handle of handles(); track handle.corner) {
+    <button
+      type="button"
+      class="handle"
+      [attr.aria-label]="handle.label + ' (use arrow keys to move)'"
+      [style.left.%]="handle.leftPercent"
+      [style.top.%]="handle.topPercent"
+      (pointerdown)="startDrag($event, handle.corner)"
+      (pointermove)="drag($event)"
+      (pointerup)="endDrag()"
+      (pointercancel)="endDrag()"
+      (keydown)="nudge($event, handle.corner)"
+    ></button>
+  }
+</div>

@@ -1,10 +1,52 @@
 # PhotoScanner
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A CamScanner-style document scanner: open a photo, the document edges are detected
+([jscanify](https://github.com/puffinsoft/jscanify) + OpenCV.js), adjust the corners,
+crop/flatten, pick a filter (original, grayscale, black & white), rotate and save.
+Built with Angular + Angular Material in an Nx workspace (`apps/web`).
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Structure
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+```
+apps/web/src/app/
+├── core/file-system/         # the only code that touches device files
+│   ├── file-system.service.ts          # abstract FileSystemService (the DI token)
+│   ├── browser-file-system.service.ts  # browser adapter: file input, save picker / download
+│   └── provide-file-system.ts          # picks the adapter for the current host
+├── features/document-scanner/ # all jscanify/OpenCV code is isolated here
+│   ├── document-scanner.component.*    # public widget: [source] Blob in, (completed) out
+│   ├── components/corner-editor/       # draggable 4-corner frame over the photo
+│   ├── components/scan-preview/        # shows the rendered page
+│   ├── services/scan-engine.service.ts # detect / extract / filter; owns jscanify + OpenCV memory
+│   ├── services/opencv-loader.service.ts # loads OpenCV.js once, on first use
+│   └── index.ts                        # exports DocumentScannerComponent + ScannedDocument only
+└── pages/scan/               # wires FileSystemService to the scanner widget
+```
+
+OpenCV.js (~9 MB) is copied from `jscanify/src/opencv.js` to `vendor/opencv/` at build time and
+loaded on demand; fonts and icons are self-hosted, so the app works offline inside a wrapper.
+
+### Installable PWA
+
+Production builds include Angular's service worker (`apps/web/ngsw-config.json`) and a web app
+manifest (`apps/web/public/manifest.webmanifest`). The app shell, OpenCV.js and the fonts are
+pre-cached, so the installed app works offline from its first launch.
+
+- `core/pwa/`: `providePwa()` registers the service worker; `AppInstallService` turns the browser's
+  `beforeinstallprompt` (Chromium desktop and Android) into an install option, or gives manual steps
+  where no prompt exists (iOS/iPadOS Safari, macOS Safari, Firefox Android); `AppUpdateService`
+  offers a reload when a new version has been downloaded.
+- `features/install-app/`: the toolbar's "Install app" button.
+
+The service worker is off in `nx serve`. To try installing, run `npx nx build web` and
+`npx nx serve-static web`. Browsers only allow installing over HTTPS (or `localhost`).
+
+### Adding a desktop/mobile wrapper (Tauri preferred)
+
+Write a `TauriFileSystemService extends FileSystemService` (e.g. with `@tauri-apps/plugin-dialog`
+and `@tauri-apps/plugin-fs`) next to the browser adapter and select it in `provideFileSystem()`.
+Nothing else in the app needs to change. Inside a wrapper the service worker isn't needed (files are
+local); disable it in `providePwa()` there.
 
 ## Run tasks
 

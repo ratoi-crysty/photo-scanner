@@ -1,0 +1,74 @@
+<div class="progress">
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Processing" />
+  }
+</div>
+
+@if (errorMessage(); as message) {
+  <p class="error" role="alert">
+    <mat-icon>error</mat-icon>
+    {{ message }}
+  </p>
+}
+
+@if (step() === 'adjust') {
+  @if (image.value(); as photo) {
+    @if (quad(); as frame) {
+      <p class="hint">{{ hint() }}</p>
+      <app-corner-editor [image]="photo" [quad]="frame" (quadChange)="quad.set($event)" />
+    }
+  }
+
+  <div class="actions">
+    <button mat-button type="button" [disabled]="detection.value() === undefined" (click)="useDetected()">
+      <mat-icon>auto_fix_high</mat-icon>
+      Auto-detect
+    </button>
+    <button mat-button type="button" [disabled]="image.value() === undefined" (click)="useFullImage()">
+      <mat-icon>fit_screen</mat-icon>
+      Full image
+    </button>
+    <span class="spacer"></span>
+    <button mat-flat-button type="button" [disabled]="quad() === undefined || busy()" (click)="crop()">
+      <mat-icon>crop</mat-icon>
+      Crop
+    </button>
+  </div>
+} @else {
+  @if (preview(); as page) {
+    <app-scan-preview [page]="page" />
+  }
+
+  <div class="actions">
+    <button mat-button type="button" (click)="backToAdjust()">
+      <mat-icon>arrow_back</mat-icon>
+      Adjust
+    </button>
+
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      aria-label="Filter"
+      [value]="filter()"
+      (change)="selectFilter($event)"
+    >
+      @for (option of filterOptions; track option.value) {
+        <mat-button-toggle [value]="option.value" [matTooltip]="option.label" [aria-label]="option.label">
+          <mat-icon>{{ option.icon }}</mat-icon>
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button mat-icon-button type="button" matTooltip="Rotate left" aria-label="Rotate left" (click)="rotate(false)">
+      <mat-icon>rotate_left</mat-icon>
+    </button>
+    <button mat-icon-button type="button" matTooltip="Rotate right" aria-label="Rotate right" (click)="rotate(true)">
+      <mat-icon>rotate_right</mat-icon>
+    </button>
+
+    <span class="spacer"></span>
+    <button mat-flat-button type="button" [disabled]="preview() === undefined || busy()" (click)="save()">
+      <mat-icon>save</mat-icon>
+      Save
+    </button>
+  </div>
+}

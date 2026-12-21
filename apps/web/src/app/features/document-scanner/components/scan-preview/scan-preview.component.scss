@@ -1,0 +1,13 @@
+:host {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+// Custom CSS: fit the page inside the viewport while keeping its aspect ratio.
+.page {
+  max-width: 100%;
+  max-height: var(--scan-preview-max-height, 70dvh);
+  box-shadow: var(--mat-sys-level2);
+  background: white;
+}

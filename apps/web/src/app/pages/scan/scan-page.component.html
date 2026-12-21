@@ -1,0 +1,27 @@
+@if (photoBlob(); as blob) {
+  <div class="header">
+    <mat-icon>image</mat-icon>
+    <span class="file-name">{{ photo()?.name }}</span>
+    <button mat-stroked-button type="button" (click)="openPhoto()">
+      <mat-icon>add_photo_alternate</mat-icon>
+      Another photo
+    </button>
+    <button mat-icon-button type="button" matTooltip="Close" aria-label="Close" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <app-document-scanner [source]="blob" (completed)="save($event)" />
+} @else {
+  <mat-card class="empty" appearance="outlined">
+    <mat-card-content>
+      <mat-icon class="empty-icon">document_scanner</mat-icon>
+      <h1>Scan a document</h1>
+      <p>Open a photo of a document. The edges are found for you, and you can fine-tune them before cropping.</p>
+      <button mat-flat-button type="button" (click)="openPhoto()">
+        <mat-icon>add_photo_alternate</mat-icon>
+        Open photo
+      </button>
+    </mat-card-content>
+  </mat-card>
+}
